@@ -13,6 +13,12 @@ multi-platform-copywriter 一致性自检脚本
 """
 import io, os, re, sys
 
+# Windows 终端默认 GBK，打印 ✅/❌/⚠️ 会 UnicodeEncodeError；强制 UTF-8 输出
+try:
+    sys.stdout.reconfigure(encoding='utf-8')
+except Exception:
+    pass
+
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(BASE, 'SKILL.md')
 REF_DIR = os.path.join(BASE, 'references')
