@@ -291,3 +291,48 @@
 - Clean alignment, generous margins, soft shadows
 - No dark backgrounds, no neon colors, no cyberpunk aesthetic
 - Warm, professional, trustworthy aesthetic
+
+> ⚠️ **两类图分开**：上条"中文清晰可读"只适用于**整卡生图**（文字也在图里）。如果是**插画底图 + HTML 排版文字**（杂志图卡常用），必须反过来要求**零文字**，见第八节。
+
+---
+
+## 八、图卡插画工程：查重、裁切、零文字、标注（2026-12-08 新增）
+
+> 完整复盘见 `xhs-card-design-case-study.md` 第十四节与 `beijing-listening-speaking-exam-xhs-case-study.md`。
+
+### 8.1 先查重，再生成
+
+同一账号连续发布，同位置配图复用最容易被看出来。新图与近 3 篇同位置图做 pHash 256 位距离：
+
+- `<40/256` 判疑似复用，直接否；
+- `40–60` 需目视确认；
+- `>60` 可发布。
+
+**只调色不算换图**：要换视角/景别（正面特写→侧身低头、双人→单人+大留白）。
+
+### 8.2 裁切公式（不得越界）
+
+设源图 `W×H`、容器比例 `r=w/h`：
+
+- `W/H > r` → 按高度铺满，**裁宽度**：`new_w = H×r`，水平居中；
+- `W/H < r` → 按宽度铺满，**裁高度**：`new_h = W/r`，垂直居中。
+
+裁切框超出源图会补黑边/拉伸。人脸不切在眼睛/嘴中段——要么完整含双眼，要么从鼻下/肩线以下开始。横幅比例悬殊（2.83:1 对 16:9）用 `contain` + 纸底同色，宁可两侧留纸，不切人。
+
+### 8.3 零文字约束（插画底图专用）
+
+负向约束写到具体物件 + 具体状态：
+
+- 屏幕：`a completely blank cream screen`
+- 键盘：`a flat keyboard drawn as one rounded rectangle with no keys`
+- 明令：`no text, no Chinese characters, no letters, no numbers, no labels, no card, no calendar, no signboard, no logo, no UI`
+
+每张生成图过三问：有没有任何文字/字母/乱码？五官是否完整？手与设备是否畸形？不通过不重生成，不进调色。
+
+### 8.4 图上标注：确定性定位
+
+不要让视觉模型直接报像素坐标（同图两次提问会矛盾，偏差 100px+）。先用目标色连通域找候选 blob，再把候选画成带编号的标记图让视觉模型做"二选一"，最后 SVG 用检测到的圆心/半径落位。圈线用 ink（指认），引线用 accent（引导）。
+
+### 8.5 渲染路径坑
+
+`render.py` 会把 HTML 复制到 `_预览/` 再渲染，`../art/xxx.png` 实际解析到**基线根目录的 `art/`**；插画要同时放文章 `art/` 和基线 `art/`，否则预览空白且不报错。
